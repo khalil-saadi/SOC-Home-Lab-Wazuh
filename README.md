@@ -1,5 +1,6 @@
 # SOC-Home-Lab-Wazuh
 Local SOC Home Lab using Wazuh SIEM, Windows 11 with Sysmon, and Kali Linux
+
 # SOC Home Lab with Wazuh SIEM
 
 ## Project Overview
@@ -34,6 +35,25 @@ The lab runs on an isolated local virtual network (`192.168.187.0/24`) with thre
 - **Action:** Executed multiple failed login attempts on Windows 11 using the `runas` command with wrong passwords:
   ```powershell
   runas /user:Administrator cmd
+  ```
+- **Detection:** Wazuh triggered **Rule 60204** for multiple failed Windows authentication attempts.
+
+![Windows Brute Force 60204](screenshots/02-windows-brute-force-60204.png)
+
+### Scenario 2: Nmap Port Scanning from Kali Linux
+- **Action:** Performed network reconnaissance and port scanning from Kali Linux (`192.168.187.128`) targeting the lab network.
+- **Detection:** Captured and analyzed scanning activity against the monitored environment.
+
+![Kali Nmap Scan](screenshots/03-kali-nmap-scan.png)
+
+### Scenario 3: SSH Brute Force Attack
+- **Action:** Executed repeated failed SSH login attempts from Kali Linux (`192.168.187.128`) to the Wazuh Server (`192.168.187.130`).
+- **Detection:** Wazuh triggered **Rule 2502** (*User missed the password more than one time*).
+
+![SSH Brute Force 2502](screenshots/04-ssh-brute-force-2502.png)
+
+---
+
 ## Automated Incident Response (Active Response)
 
 Configured Wazuh Active Response (`firewall-drop`) in `ossec.conf` to automatically block attacker IP addresses for 10 minutes (`600` seconds) upon triggering **Rule 2502** (repeated SSH authentication failures).
