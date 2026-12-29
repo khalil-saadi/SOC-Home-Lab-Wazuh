@@ -34,3 +34,23 @@ The lab runs on an isolated local virtual network (`192.168.187.0/24`) with thre
 - **Action:** Executed multiple failed login attempts on Windows 11 using the `runas` command with wrong passwords:
   ```powershell
   runas /user:Administrator cmd
+## Automated Incident Response (Active Response)
+
+Configured Wazuh Active Response (`firewall-drop`) in `ossec.conf` to automatically block attacker IP addresses for 10 minutes (`600` seconds) upon triggering **Rule 2502** (repeated SSH authentication failures).
+
+### Configuration (`ossec.conf`)
+```xml
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>2502</rules_id>
+  <timeout>600</timeout>
+</active-response>
+```
+
+### Verification & Evidence
+* **Wazuh Server (`active-responses.log`):** Confirmed automated execution of `firewall-drop` against Kali Linux (`192.168.187.128`).
+![Wazuh Active Response Log](screenshots/05-active-response-log.png)
+
+* **Attacker View (Kali Linux):** After multiple failed SSH login attempts, ICMP and SSH traffic to the server were completely dropped (`100% packet loss`).
+![Kali Linux Blocked Ping](screenshots/06-kali-blocked-ping.png)
